@@ -1,4 +1,4 @@
-# Energy
+# EnergySync
 
 EnergySync tracks sleep and caffeine and estimates your energy throughout the day.
 

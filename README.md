@@ -77,7 +77,7 @@ npx expo run:ios
 After that, you only need to start Expo, then press **`i`** to open the app in the Simulator:
 
 ```sh
-npx expo start --clear
+npx expo start --localhost --clear
 ```
 
 Run `npx expo run:ios` again only after native dependency or `app.json` changes.

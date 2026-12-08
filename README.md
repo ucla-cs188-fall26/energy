@@ -2,18 +2,20 @@
 
 EnergySync tracks sleep and caffeine and estimates your energy throughout the day.
 
-## Setup and run
+## Setup and run (local, iOS Simulator)
 
-These instructions use the iOS Simulator on macOS. Install **Python 3.11+**, **Node.js 22 (22.13 or later)**, **Xcode with an iOS Simulator**, and **CocoaPods** first. Use an Expo development build, not Expo Go.
+The app runs locally against a FastAPI backend on `http://localhost:8000`.
+
+**Requirements (macOS):** Python 3.11+, Node.js 22.13+ with npm, Xcode with an iOS Simulator runtime, and CocoaPods (`brew install cocoapods`). The app uses an Expo **development build**. Expo Go will not work.
 
 ### 1. Prepare Supabase
 
 - Use a Supabase project with email/password authentication enabled.
-- For a new database, run all eight files in `database/migrations/` in order, from `01_create_user_profiles.sql` through `08_preferences_profile_fields.sql`.Skip migrations already applied.
+- For a new database, run all eight files in `database/migrations/` in order, from `01_create_user_profiles.sql` through `08_preferences_profile_fields.sql`. Skip migrations already applied.
 - Add `energyapp://auth/callback` to the allowed authentication redirect URLs.
-- Get the project's URL and **publishable key** (`sb_publishable_...`). Both apps must use the same project.
+- Get the project's URL and **publishable key** (`sb_publishable_...`). The backend and the app must use the same project.
 
-### 2. Install backend dependencies
+### 2. Backend setup
 
 From the repository root:
 
@@ -25,16 +27,17 @@ python -m pip install -e '.[dev]'
 cp -n .env.example .env
 ```
 
-Set these values in `backend/.env`. Leave the other example settings unchanged.
+In `backend/.env`, set your Supabase values. Keep `ENERGY_ENVIRONMENT=development` from the example: it enables the development-only **Simulate Sleep** tool.
 
 ```dotenv
+ENERGY_ENVIRONMENT=development
 SUPABASE_URL=https://YOUR_PROJECT.supabase.co
 SUPABASE_PUBLISHABLE_KEY=sb_publishable_YOUR_KEY
 ```
 
-### 3. Install frontend dependencies
+### 3. Frontend setup
 
-In a new terminal, from the repository root:
+In a second terminal, from the repository root:
 
 ```sh
 cd mobile
@@ -42,49 +45,47 @@ npm ci
 cp -n .env.example .env
 ```
 
-Set these values in `mobile/.env`:
+In `mobile/.env`:
 
 ```dotenv
 EXPO_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
 EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_YOUR_KEY
-EXPO_PUBLIC_API_URL=http://127.0.0.1:8000
+EXPO_PUBLIC_API_URL=http://localhost:8000
 ```
 
-Keep these files private.
+Never commit either `.env` file. Both are git-ignored, and only the `.env.example` files are tracked.
 
 ### 4. Start FastAPI and Expo
 
-Keep both terminals running.
-
-**Backend terminal** (inside `backend/`):
+**Backend terminal** (inside `backend/`, keep it running):
 
 ```sh
 source .venv/bin/activate
 python -m uvicorn energy_api.main:app --reload --port 8000
 ```
 
-Check [backend health](http://127.0.0.1:8000/health): it should return `{"status":"ok"}`. API documentation is at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
+Check that [http://localhost:8000/health](http://localhost:8000/health) returns `{"status":"ok"}`. The API docs are at [http://localhost:8000/docs](http://localhost:8000/docs). In development mode, they list `POST /development/energy/simulate`.
 
-**Frontend terminal** (open a second terminal at the repository root, inside `mobile/`):
+**Frontend terminal** (inside `mobile/`, keep it running).
 
-```sh
-cd mobile
-npx expo start --clear
-```
-
-Once Expo starts, press **`i`** to open EnergySync in the iOS Simulator. Keep this terminal running, with FastAPI running on port **8000** in the backend terminal.
-
-If the iOS development build is not installed, stop Expo and run this inside `mobile/`:
+The first time, build and install the development app in the Simulator. This also starts Expo:
 
 ```sh
 npx expo run:ios
 ```
 
-This builds and installs the native app. You generally only need it for initial setup or after native dependency/configuration changes.
+After that, you only need to start Expo, then press **`i`** to open the app in the Simulator:
 
-After changing `mobile/.env`, stop Expo and run `npx expo start --clear` again.
+```sh
+npx expo start --clear
+```
 
-On a physical phone, replace `127.0.0.1` with your Mac's reachable network address and start FastAPI with `--host 0.0.0.0`.
+Run `npx expo run:ios` again only after native dependency or `app.json` changes.
+
+**Troubleshooting**
+
+- **Simulate Sleep missing or failing:** the button only appears in the development build installed by `npx expo run:ios`. If it shows *Simulation unavailable*, set `ENERGY_ENVIRONMENT=development` in `backend/.env` and restart uvicorn.
+- **The app can't reach the backend:** check that uvicorn is running on port 8000. Values in `mobile/.env` are built into the bundle, so after changing them, stop Expo and run `npx expo start --clear`.
 
 ### 5. Run the core demo
 
@@ -93,7 +94,8 @@ On a physical phone, replace `127.0.0.1` with your Mac's reachable network addre
 3. **Track sleep:** open **Sleep → Start sleep**, then **Stop sleep**. Answer **How refreshed do you feel?** (1–5) on the screen that appears. Check **History** for the saved entry with its duration and rating.
 4. **Log caffeine:** open **Caffeine** and select a quick-add drink. For a custom drink, choose **Add another drink → Other**, enter its name, caffeine in mg, and serving volume in ml, then log it. Check the daily total; use the edit/delete controls to change an entry.
 5. **View prediction:** return to **Home** to see the energy circle, caffeine remaining, and hourly forecast update from your recorded data. Energy is unavailable without recent completed sleep or while sleep/a nap is active. The score is a formula estimate, not a validated measurement.
-6. **Optional:** log a nap with a refreshed rating, or record a 1–10 energy rating under **Insights**. Reload the app to check that your login and saved history persist.
+6. **Simulate sleep (development only):** on **Home**, open **Simulate Sleep**, choose a duration, and run it to preview the forecast without saving anything. **Reset Simulation** returns to your real data.
+7. **Optional:** log a nap with a refreshed rating, or record a 1–10 energy rating under **Insights**. Reload the app to check that your login and saved history persist.
 
 ### Tests
 

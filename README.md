@@ -1,10 +1,10 @@
-<p align="center">
-  <img src="docs/logo.png" alt="EnergySync logo: a crescent moon with a steaming cup" width="200">
-</p>
-
 # EnergySync
 
 EnergySync tracks sleep and caffeine and estimates your energy throughout the day.
+
+<p align="center">
+  <img src="docs/logo.png" alt="EnergySync logo: a crescent moon with a steaming cup" width="200">
+</p>
 
 ## Setup and run (local, iOS Simulator)
 

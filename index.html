@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EnergySync: see how caffeine and sleep shape your energy</title>
+<meta name="description" content="EnergySync is a mobile app that tracks sleep and caffeine and forecasts your energy through the day. CS 188 project site.">
+<link rel="icon" type="image/png" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F6FB;--surface:#fff;--ink:#1C1A2E;--muted:#6E6B80;--line:#ECEAF3;--primary:#6C4CE0;--soft:#EFEBFD}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.06rem/1.6 "Source Sans 3",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque","Source Sans 3",system-ui,sans-serif;line-height:1.15;margin:0 0 .5em}
+h1{font-size:clamp(2.4rem,7vw,4.4rem);font-weight:700}
+h2{font-size:clamp(1.6rem,4vw,2.2rem);font-weight:700}
+h3{font-size:1.2rem;font-weight:500}
+a{color:var(--primary)}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.wrap{max-width:62rem;margin:0 auto;padding:0 1.25rem}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:1.1rem;overflow-x:auto;padding-top:.7rem;padding-bottom:.7rem;white-space:nowrap}
+nav a{text-decoration:none;color:var(--muted);font-weight:600;font-size:.95rem}
+nav a:hover{color:var(--ink)}
+.hero{padding:3rem 0 2rem;background:var(--surface)}
+.brand{display:flex;align-items:center;gap:1rem;margin-bottom:.5rem}
+.brand img{width:clamp(4.5rem,14vw,7rem);height:auto}
+.brand h1{margin:0;color:var(--primary);font-size:clamp(2rem,9vw,4.4rem);min-width:0}
+.hero p{max-width:38rem;font-size:1.2rem;color:var(--muted)}
+.curve{width:100%;height:auto;margin-top:1.5rem;display:block}
+.curve text{font:600 13px "Source Sans 3",system-ui,sans-serif;fill:var(--muted)}
+section{padding:3.5rem 0;border-top:1px solid var(--line)}
+.lead{font-size:1.3rem;max-width:44rem}
+.grid{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1.1rem 1.2rem}
+.card.chosen{border:2px solid var(--primary)}
+.tag{display:inline-block;background:var(--primary);color:#fff;font-weight:600;font-size:.85rem;border-radius:4px;padding:.1rem .5rem;margin-bottom:.5rem}
+blockquote{margin:0 0 1rem;padding:.2rem 0 .2rem 1rem;border-left:4px solid var(--primary)}
+blockquote cite{display:block;color:var(--muted);font-size:.92rem;font-style:normal;margin-top:.2rem}
+.card ul{margin:.4rem 0 0;padding-left:1.1rem}
+.card li{margin-bottom:.35rem}
+.card blockquote{margin-bottom:.6rem}
+.notes{columns:2 17rem;column-gap:2rem}
+.notes li{break-inside:avoid}
+.who{color:var(--muted);font-weight:400}
+figure{margin:0}
+.wide{margin-bottom:1.5rem}
+.halves{display:grid;gap:1.25rem;grid-template-columns:1fr 1fr;align-items:start}
+@media (max-width:40rem){.halves{grid-template-columns:1fr}}
+figure img,.ph{width:100%;border-radius:8px;border:1px solid var(--line);background:var(--surface)}
+.ph{min-height:12rem;display:flex;align-items:center;justify-content:center;text-align:center;padding:1rem;border-style:dashed;color:var(--muted);font-size:.95rem}
+figcaption{color:var(--muted);font-size:.93rem;margin-top:.4rem}
+.video{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--surface)}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.goal{border-left:4px solid var(--primary);padding-left:1rem;margin-bottom:1.2rem}
+.goal p{margin:.2rem 0}
+.gap{color:var(--muted)}
+details{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.8rem 1.1rem;margin-top:1rem}
+summary{cursor:pointer;font-weight:600}
+footer{padding:2rem 0 3rem;color:var(--muted);border-top:1px solid var(--line);font-size:.95rem}
+@media (max-width:40rem){.curve text{font-size:26px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Sections"><div class="wrap">
+<a href="#problem">Problem</a><a href="#research">Research</a><a href="#sketches">Sketches</a><a href="#prototypes">Prototypes</a><a href="#goals">Design goals</a><a href="#demo">Demo</a><a href="#testing">Usability</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+<div class="brand"><img src="assets/logo.png" alt="EnergySync logo: a crescent moon and stars behind a steaming cup"><h1>EnergySync</h1></div>
+<p>A mobile app that tracks your sleep and caffeine and shows how they shape your energy, now and over the next 12 hours.</p>
+<svg class="curve" viewBox="0 0 800 190" role="img" aria-label="A line showing caffeine in the body rising after a drink, with a marker for now in the middle, then slowly declining">
+<line x1="0" y1="160" x2="800" y2="160" stroke="var(--line)" stroke-width="2"/>
+<line x1="400" y1="20" x2="400" y2="160" stroke="var(--primary)" stroke-width="2" stroke-dasharray="5 5"/>
+<path d="M0 158 C60 158 90 150 130 150 C170 150 190 60 215 40 C260 55 330 90 400 76 C480 60 520 40 560 48 C650 66 720 110 800 128" fill="none" stroke="var(--primary)" stroke-width="5" stroke-linecap="round" transform="translate(0 0)"/>
+<circle cx="400" cy="76" r="8" fill="var(--primary)" stroke="var(--bg)" stroke-width="3"/>
+<text x="408" y="40">now</text>
+<text x="8" y="182">past 12 hours</text>
+<text x="792" y="182" text-anchor="end">next 12 hours</text>
+</svg>
+</div></header>
+
+<main>
+
+<section id="problem"><div class="wrap">
+<h2>Problem statement</h2>
+<p class="lead">College students who rely on caffeine to meet heavy workloads need a way to see how their caffeine and sleep interact to shape their energy, so they can make informed choices about both, without needing a wearable.</p>
+<p>Many students stay up late to finish work, rely on coffee or energy drinks to get through it, sacrificing sleep. The next day the cycle repeats. Existing sleep apps and caffeine trackers each cover one half of this, but EnergySync connects them.</p>
+</div></section>
+
+<section id="research"><div class="wrap">
+<h2>User research</h2>
+<div class="grid">
+<div class="card"><h3>Who we talked to</h3>
+<p>Five participants: two UCLA students, a student from another college, a UCLA alumnus, and an older adult around 60. We also interviewed a sleep expert.</p></div>
+<div class="card"><h3>Methods</h3>
+<p>Semi-structured interviews over Zoom, 30 minutes each, about participants’ caffeine, sleep, and energy.</p></div>
+</div>
+
+<h3 style="margin-top:2rem">What we learned</h3>
+<div class="grid">
+<div class="card"><blockquote>“I don’t really use any like tools to track the amount of caffeine or I am not really even aware of how much caffeine is in the matcha I drink.”<cite>Interview participant</cite></blockquote>
+<ul><li>One of our main sources of motivation for our caffeine intake and tracker mobile application.</li>
+<li>People drink caffeine without knowing the amount/strength of that specific type of caffeine or the duration of it.</li></ul></div>
+<div class="card"><blockquote>“The balance of when you have a lot to do is kind of like a question of how like you are gonna get good sleep or sleep early with everything, and you really want to delegate your time accordingly for that to happen.”<cite>Interview participant</cite></blockquote>
+<ul><li>People want a way to schedule their sleep around their busy day-to-day life.</li>
+<li>A way to track and understand how much sleep is considered good sleep and how much sleep they are getting daily to keep up with their energy levels.</li></ul></div>
+</div>
+
+<h3 style="margin-top:2rem">Interview participants</h3>
+<div class="grid">
+<div class="card"><strong>Participant 1</strong> <span class="who">· UCLA student</span><ul>
+<li>No knowledge of caffeine intake or how frequently they drink caffeine. A method to track and understand caffeine impacts on energy levels could be useful.</li>
+<li>Struggles to maintain a consistent sleep schedule with rigorous classes and constantly being busy with work.</li></ul></div>
+<div class="card"><strong>Participant 2</strong> <span class="who">· Older adult, around 60</span><ul>
+<li>Regularized sleep schedule with consistent daily routine in caffeine intake, diet and exercise leads to best outcome in energy levels.</li>
+<li>Energy levels are the highest after caffeine consumption. Energy levels tend to deplete throughout the day, with the highest peak in the morning.</li></ul></div>
+<div class="card"><strong>Participant 3</strong> <span class="who">· College student, another school</span><ul>
+<li>If the user doesn’t drink caffeine on a regular basis, their energy levels are influenced from other sources such as diet and physical activity.</li>
+<li>Drinking caffeinated beverages can have negative effects on sleep and energy given the specific person and specific caffeine source.</li></ul></div>
+<div class="card"><strong>Participant 4</strong> <span class="who">· UCLA alumnus</span><ul>
+<li>Relies heavily on caffeine, drinks coffee in the morning before work every day, and drinks 2 additional Diet Cokes throughout the rest of the day as a stress reliever.</li>
+<li>After drinking coffee in the morning, typically feels energized for 2 hours and then feels a crash by lunchtime.</li></ul></div>
+<div class="card"><strong>Participant 5</strong> <span class="who">· UCLA student</span><ul>
+<li>Drinks black coffee every day in the morning to stay awake and energized for the rest of the day and doesn’t need caffeine/avoids it for the rest of the day and evening.</li>
+<li>Tries to stay active and move their body by going swimming, working out, and walking, which helps them with their energy levels in the morning and maintain healthy sleep schedules.</li></ul></div>
+</div>
+
+<h3 style="margin-top:2rem">Expert interview</h3>
+<div class="card"><p><strong>Dr. Ketema Paul</strong>, a neuroscientist and professor at UCLA, who runs the Paul Lab, which focuses on sleep regulation.</p>
+<ul class="notes">
+<li>Avoid artificial lighting before bedtime.</li>
+<li>Maintain consistent sleep &amp; wake-up times (including napping schedules).</li>
+<li>REM cycles: 4–6 cycles per night, occurring mostly closer to morning.</li>
+<li>Caffeine benefits → improves alertness, but best consumed in the morning.</li>
+<li>Avoid drinking caffeine at least 4 hours before bedtime.</li>
+<li>Drinking caffeine in the morning is ideal.</li>
+<li>Personal factors → caffeine clearance depends on BMI, age, sex, race, height, weight, and sleep disorders.</li>
+<li>Napping → aim for 30 mins to 1 hour.</li>
+<li>Avoid intense exercise within 1 hour of sleep.</li>
+<li>Expose yourself to bright light right when you wake up.</li>
+<li>Shift work: rotating schedules significantly impact sleep quality.</li>
+</ul></div>
+</div></section>
+
+
+<section id="sketches"><div class="wrap">
+<h2>Sketches and storyboards</h2>
+<figure class="wide"><img src="assets/sketch-1.jpg" alt="Paper prototypes of eight app screens: Home, Caffeine, Log a drink, drink sizes, Sleep, sleeping, sleep rating, and morning Home"><figcaption>Paper prototype: home tab, caffeine, add a drink, caffeine graph, start sleep, stop sleep, and energy circle.</figcaption></figure>
+<div class="halves">
+<figure><img src="assets/sketch-2.jpg" alt="Storyboard of a student’s day from 7 AM to 1 AM: stopping sleep, logging a drink, checking the caffeine graph and energy, and starting sleep"><figcaption>Storyboard: logging caffeine and sleep.</figcaption></figure>
+<figure><img src="assets/sketch-3.jpg" alt="User persona sketch: a tired undergraduate studying surrounded by coffee mugs, with notes on their busy schedule and late nights"><figcaption>User Persona sketch</figcaption></figure>
+</div>
+</div></section>
+
+<section id="prototypes"><div class="wrap">
+<h2>Parallel prototypes: the caffeine graph</h2>
+<p>Demo feedback told us people liked how the graph looked, and in walkthroughs they added drinks and watched it change. Here are the three versions we built to tell us what the graph should help people do.</p>
+<div class="grid">
+<div class="card chosen"><span class="tag">Chosen</span><h3>A: Centered line</h3>
+<figure><img src="assets/proto-a.png" alt="Version A, one line of caffeine in your body with now in the middle"></figure>
+<p>One line of caffeine (mg) in your body over 24 hours. Now sits in the middle: 12 hours past on the left, 12 hours ahead on the right. Slide a cursor to read any time.</p></div>
+<div class="card"><h3>B: Bedtime-focused</h3>
+<figure><img src="assets/proto-b.png" alt="Version B, forward-looking graph to bedtime with a marker"></figure>
+<p>Looks forward only, from now to bedtime, with a bedtime marker and a sleep-safe line.</p></div>
+<div class="card"><h3>C: Per-drink bars</h3>
+<figure><img src="assets/proto-c.png" alt="Version C, stacked hourly bars with each drink as a layer"></figure>
+<p>Hourly stacked bars where each drink is its own layer. Tap a bar to see what that drink has left.</p></div>
+</div>
+
+<h3 style="margin-top:2rem">What we varied, and what we challenged</h3>
+<p>We varied time framing (past and future vs. future only), representation (one line vs. a per-drink breakdown vs. a bedtime view), and purpose (understanding what happened vs. deciding what to do next). We challenged the assumptions that users want to see their past caffeine, that a smooth curve beats discrete bars, and that raw milligrams mean something to users.</p>
+
+<h3>What testers did and said</h3>
+<div class="grid">
+<div class="card"><strong>Person 1</strong>
+<p><strong>A:</strong> Added a latte and watched the graph update, with the now point marked. “Intuitive and easy to visualize, but I would prefer to see a threshold cutoff or something where I can see if I am going above my limit for the day.”</p>
+<p><strong>B:</strong> “As someone who likes to stay awake and drink energy drinks, this is a great way for me to see how late I can stay awake without feeling super tired in the morning.”</p>
+<p><strong>C:</strong> Tapped three bars to work out which was which drink. “I would prefer the caffeine graph a lot better because it’s far less clicking into buttons to see information, and it’s much more straightforward.”</p></div>
+<div class="card"><strong>Person 2</strong>
+<p><strong>A:</strong> Added a Starbucks drink, then slid the cursor across the graph to read the past and future. “Oh wow, this is really cool. I like how it’s easy to move the cursor to see how much caffeine is in your body.”</p>
+<p><strong>B:</strong> Checked her best time to sleep, then added an energy drink and compared. “I really like how it focuses more on sleep, because I have a hard time fixing my sleep schedule, especially when I’m studying for midterms or finals.”</p>
+<p><strong>C:</strong> Tapped a drink’s bar to see what was left, then added a drink. “Now I know exactly what drink is going to keep me up and for how long.”</p></div>
+</div>
+
+<h3 style="margin-top:2rem">Why we chose A</h3>
+<p>Version A was the most intuitive and the most flexible. People could see past caffeine decline and look ahead to bedtime with one gesture. Comparing the versions showed us that users also care about what caffeine means for their sleep, not only how much is in their body. Building A alone would not have shown us that, so we plan to add a bedtime marker and a daily limit line to A.</p>
+</div></section>
+
+<section id="goals"><div class="wrap">
+<h2>Design goals and how the final system reflects them</h2>
+<div class="goal"><h3>Help students make informed choices, not follow orders</h3>
+<p>The Home screen shows an energy score, a realtime forecast, and the caffeine still in your body. Users decide what to do with it.</p></div>
+<div class="goal"><h3>Be honest about uncertainty</h3>
+<p>The app states that its score is a formula-based estimate (sleep pressure, circadian rhythm, sleep inertia, caffeine), not a validated measurement, and it won’t show a score without a recent completed sleep.</p></div>
+<div class="goal"><h3>Keep logging fast</h3>
+<p>Common drinks are one tap. Other drinks take a name, caffeine in mg, and serving size. Sleep uses a Start/Stop button and a 1–5 refreshed rating.</p></div>
+<div class="goal"><h3>Work without extra hardware</h3>
+<p>Everything runs from a phone with manual logging, so no wearable is needed.</p></div>
+<div class="card"><h3>What could be better</h3>
+<ul>
+<li><strong>A trained model:</strong> we’d like to train a model that predicts caffeine decline from the drinks users log, instead of relying on a formula-based estimate built from sleep and caffeine. It could personalize predictions to each user rather than applying the same constants to everyone.</li>
+<li><strong>Scan drink:</strong> instead of manual entry, users could tap “Scan drink” and take a quick picture of their drink.</li>
+<li><strong>Insights tab:</strong> let users report how they’re feeling, to help train the model and improve energy predictions.</li>
+</ul></div>
+</div></section>
+
+<section id="demo"><div class="wrap">
+<h2>Demo video</h2>
+<p>Video showing core scenarios.</p>
+<div class="video">
+<iframe src="https://drive.google.com/file/d/1htaWUgNwJfX_MeA4Kn8wguqE8F_BXNUb/preview" title="EnergySync demo video" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe>
+</div>
+</div></section>
+
+<section id="testing"><div class="wrap">
+<h2>Usability findings and what we’d change next</h2>
+<div class="grid">
+<div class="card"><h3>What we found</h3>
+<ul>
+<li>Both testers found the centered graph quick to read and explore.</li>
+<li>Both liked Version B’s focus on sleep.</li>
+<li>Version C needed more tapping to get information, though Person 2 valued seeing which drink would keep her up.</li>
+<li>Person 1 wanted a way to see whether she was over her daily limit.</li>
+</ul></div>
+<div class="card"><h3>What we’d change next</h3>
+<ul>
+<li>Add a bedtime marker to the graph’s right side.</li>
+<li>Add a daily-limit threshold line.</li>
+<li>Explore a clearer way to explain milligram values.</li>
+<li>Consider a trained model that personalizes caffeine decline.</li>
+</ul></div>
+</div></div></section>
+
+</main>
+
+<footer><div class="wrap">
+<p>EnergySync · Team Energy: Spoorthy Nalumachu, Luca LiVigni · CS 188, Fall 2026, UCLA · <a href="https://github.com/ucla-cs188-fall26/energy">Source on GitHub</a></p>
+</div></footer>
+
+<script>
+// Show a labelled box in place of any image that hasn't been added yet.
+document.querySelectorAll('img').forEach(function(img){
+  function swap(){
+    var d=document.createElement('div');d.className='ph';d.textContent='Missing image: '+img.alt;img.replaceWith(d);
+  }
+  // An image can fail before this script runs, so check it as well as listening for errors.
+  if(img.complete&&img.naturalWidth===0){swap();}else{img.addEventListener('error',swap);}
+});
+</script>
+</body>
+</html>

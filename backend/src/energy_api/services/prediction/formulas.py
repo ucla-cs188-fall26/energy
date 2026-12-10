@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 from energy_api.schemas.prediction import EnergyPrediction, PredictionParameters, PredictionPoint
 
 UTC = timezone.utc
+MIN_FORECAST_HOURS = 12
 
 
 def utc(value: datetime) -> datetime:
@@ -181,8 +182,11 @@ def predict(*, now: datetime, zone: ZoneInfo, sleep: list[Interval], naps: list[
     current = point(now)
     # Step in UTC so repeated/missing local DST hours remain correct.
     at = now.astimezone(zone).replace(minute=0, second=0, microsecond=0).astimezone(UTC) + timedelta(hours=1)
+    # Hourly points through the rest of the local day, and always at least the next
+    # MIN_FORECAST_HOURS, so late evenings still get a forecast past midnight.
+    horizon = now + timedelta(hours=MIN_FORECAST_HOURS)
     forecast = []
-    while at.astimezone(zone).date() == now.astimezone(zone).date():
+    while at.astimezone(zone).date() == now.astimezone(zone).date() or at <= horizon:
         forecast.append(point(at))
         at += timedelta(hours=1)
     return EnergyPrediction(**current.model_dump(), timezone=zone.key, forecast=forecast,

@@ -10,16 +10,31 @@ EnergySync tracks sleep and caffeine and estimates your energy throughout the da
 
 The app runs locally against a FastAPI backend on `http://localhost:8000`.
 
-**Requirements (macOS):** Python 3.11+, Node.js 22.13+ with npm, Xcode with an iOS Simulator runtime, and CocoaPods (`brew install cocoapods`). The app uses an Expo **development build**. Expo Go will not work.
+**Requirements (macOS):** Python 3.11+, Node.js 22.13+ with npm, Xcode with an iOS Simulator runtime, CocoaPods (`brew install cocoapods`), and several GB of free disk space for the first iOS build. The app uses an Expo **development build**. Expo Go will not work.
 
-### 1. Prepare Supabase
+Check your Python version with `python3 --version`. The Python that comes with macOS is 3.9, which is too old. If yours is below 3.11, install a newer one with `brew install python@3.12` and use `python3.12` in place of `python3` in step 3.
 
-- Use a Supabase project with email/password authentication enabled.
-- For a new database, run all eight files in `database/migrations/` in order, from `01_create_user_profiles.sql` through `08_preferences_profile_fields.sql`. Skip migrations already applied.
-- Add `energyapp://auth/callback` to the allowed authentication redirect URLs.
-- Get the project's URL and **publishable key** (`sb_publishable_...`). The backend and the app must use the same project.
+### 1. Get the code
 
-### 2. Backend setup
+```sh
+git clone https://github.com/ucla-cs188-fall26/energy.git
+cd energy
+```
+
+Every step below starts from this `energy` folder (the repository root).
+
+### 2. Prepare Supabase
+
+- **Using the team's existing project:** ask the team for its project URL and publishable key, then skip to step 3. The database is already set up.
+- **Setting up your own project:**
+  - Use a Supabase project with email/password authentication enabled.
+  - For a new database, run all eight files in `database/migrations/` in order, from `01_create_user_profiles.sql` through `08_preferences_profile_fields.sql`. Skip migrations already applied.
+  - Add `energyapp://auth/callback` to the allowed authentication redirect URLs.
+  - Get the project's URL and **publishable key** (`sb_publishable_...`).
+
+The backend and the app must use the same project.
+
+### 3. Backend setup
 
 From the repository root:
 
@@ -39,7 +54,7 @@ SUPABASE_URL=https://YOUR_PROJECT.supabase.co
 SUPABASE_PUBLISHABLE_KEY=sb_publishable_YOUR_KEY
 ```
 
-### 3. Frontend setup
+### 4. Frontend setup
 
 In a second terminal, from the repository root:
 
@@ -59,7 +74,7 @@ EXPO_PUBLIC_API_URL=http://localhost:8000
 
 Never commit either `.env` file. Both are git-ignored, and only the `.env.example` files are tracked.
 
-### 4. Start FastAPI and Expo
+### 5. Start FastAPI and Expo
 
 **Backend terminal** (inside `backend/`, keep it running):
 
@@ -72,7 +87,7 @@ Check that [http://localhost:8000/health](http://localhost:8000/health) returns 
 
 **Frontend terminal** (inside `mobile/`, keep it running).
 
-The first time, build and install the development app in the Simulator. This also starts Expo:
+The first time, build and install the development app in the Simulator. This also starts Expo. The first build takes several minutes:
 
 ```sh
 npx expo run:ios
@@ -91,7 +106,7 @@ Run `npx expo run:ios` again only after native dependency or `app.json` changes.
 - **Simulate Sleep missing or failing:** the button only appears in the development build installed by `npx expo run:ios`. If it shows *Simulation unavailable*, set `ENERGY_ENVIRONMENT=development` in `backend/.env` and restart uvicorn.
 - **The app can't reach the backend:** check that uvicorn is running on port 8000. Values in `mobile/.env` are built into the bundle, so after changing them, stop Expo and run `npx expo start --clear`.
 
-### 5. Run the core demo
+### 6. Run the core demo
 
 1. **Log in** with a test account. For a new account, choose **Get started**, complete setup, and sign up. If prompted to verify your email, open the link on the same device that requested it, then log in.
 2. **Check the connection:** open **Account → Verify backend connection**. Your email should appear in the success message.

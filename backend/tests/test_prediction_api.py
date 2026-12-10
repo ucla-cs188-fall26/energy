@@ -92,7 +92,8 @@ def test_stable_contract_without_goal_or_profile(api):
     assert result['caffeine_remaining_mg'] == 50
     assert result['personal_sleep_goal_minutes'] is None
     assert result['physiological_reference_sleep_hours'] == 8
-    assert len(result['forecast']) == 8
+    # 3 PM: 4 PM to 11 PM today, extended to the next 12 hours (through 3 AM).
+    assert len(result['forecast']) == 12
     assert all(p['caffeine_remaining_mg'] < 50 for p in result['forecast'])
     assert all(r.method == 'GET' for r in state['calls'])
     assert all('energy_checkins' not in str(r.url) for r in state['calls'])

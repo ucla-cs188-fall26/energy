@@ -157,6 +157,23 @@ def test_invalid_configuration_and_naive_intervals():
         merge_intervals([Interval(datetime(2026, 1, 1), DAY)])
 
 
+def test_forecast_covers_rest_of_day_when_more_than_twelve_hours_remain():
+    # 9:30 AM: the rest of the day (10 AM to 11 PM) is longer than 12 hours, so nothing changes.
+    result = run(now=DAY + timedelta(hours=9, minutes=30))
+    hours = [p.timestamp.hour for p in result.forecast]
+    assert hours == list(range(10, 24))
+
+
+def test_late_evening_forecast_continues_past_midnight():
+    # 11:30 PM: no whole hours are left today, so the forecast runs 12 hours into tomorrow.
+    now = DAY + timedelta(hours=23, minutes=30)
+    result = run(now=now, sleep=[Interval(now - timedelta(hours=16), now - timedelta(hours=8))])
+    stamps = [p.timestamp for p in result.forecast]
+    assert [t.hour for t in stamps] == list(range(0, 12))
+    assert all(t.date() == (DAY + timedelta(days=1)).date() for t in stamps)
+    assert all(p.score is not None for p in result.forecast)
+
+
 def test_forecast_aligns_to_local_hours_in_fractional_offset_zone():
     result = predict(now=DAY + timedelta(hours=15), zone=ZoneInfo('Asia/Kolkata'),
         sleep=[night()], naps=[], doses=[], params=P, active=False)
